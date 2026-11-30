@@ -35,12 +35,22 @@ def converter_para_float(valor):
         return 0.0
 
 def formatar_valor_br(valor):
-    """Formata um float no padrão BR: R$ 1.234,56"""
-    if valor is None or pd.isna(valor):
-        return "R$ 0,00"
-    us = f"{valor:,.2f}"
-    br = us.replace(',', 'X').replace('.', ',').replace('X', '.')
-    return f"R$ {br}"
+    try:
+        # Se já for número, formata direto
+        if isinstance(valor, (int, float)):
+            return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        
+        # Se for texto, tenta limpar (R$, pontos, vírgulas)
+        if isinstance(valor, str):
+            limpo = valor.replace("R$", "").replace(".", "").replace(",", ".").strip()
+            valor_float = float(limpo)
+            return f"R$ {valor_float:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+            
+    except (ValueError, TypeError):
+        pass
+    
+    # Se não conseguir converter de jeito nenhum, devolve o valor original ou zero
+    return str(valor) if valor else "R$ 0,00"
 def _parse_brl(texto: str) -> float:
     """Converte '1.234,56' ou '1234.56' ou 'R$ 1.234,56' em float."""
     if not texto:
