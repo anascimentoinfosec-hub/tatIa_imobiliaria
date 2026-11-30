@@ -3,6 +3,7 @@ import pandas as pd
 import io
 import uuid
 import json
+import re
 from googleapiclient.http import MediaIoBaseDownload
 from src.drive_sync import listar_planilhas_drive, baixar_planilha_bruta, verificar_hash_arquivo, registrar_importacao, get_drive_service
 
@@ -204,6 +205,27 @@ def renderizar_drive_sync():
                                         from src.planilha_cache import salvar_planilha_cache
                                         
                                         try:
+                                            # ==========================================
+                                            # 1. LIMPEZA DE DADOS (CONVERSÃO DE VALORES)
+                                            # ==========================================
+                                            colunas_numericas = ["AVALIAÇÃO", "PREÇO", "VALOR", "R$", "M2", "ÁREA PRIVATIVA", "VAGA"]
+                                            
+                                            for col in df_final.columns:
+                                                if any(c in str(col).upper() for c in colunas_numericas):
+                                                    def limpar_numero(x):
+                                                        if pd.isna(x): return 0.0
+                                                        s = str(x).replace("R$", "").strip()
+                                                        s = s.replace(".", "").replace(",", ".")
+                                                        try:
+                                                            return float(s)
+                                                        except:
+                                                            return 0.0
+                                                    
+                                                    df_final[col] = df_final[col].apply(limpar_numero)
+                                            
+                                            # ==========================================
+                                            # 2. SALVA NO FORMATO QUE O SIMULADOR ENTENDE
+                                            # ==========================================
                                             df_limpo = df_final.replace({float('nan'): None})
                                             sucesso_cache = salvar_planilha_cache(nome_construtora, df_limpo, nome_produto)
                                             
