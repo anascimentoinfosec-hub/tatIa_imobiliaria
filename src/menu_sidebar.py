@@ -126,6 +126,10 @@ def renderizar_sidebar(USUARIOS, CONSTRUTORAS):
                 st.session_state.pagina = "DashboardVendas"; st.rerun()
             if tem_perm("construtoras") and st.button("🏗️ Construtoras", key="btn_menu_construtoras", use_container_width=True):
                 st.session_state.pagina = "Construtoras"; st.rerun()
+            if tem_perm("construtoras") and st.button("🏦 Regras Financiamento", key="btn_menu_regras_fin", use_container_width=True):
+                st.session_state.pagina = "Regras"; st.rerun()
+            if tem_perm("construtoras") and st.button("📋 Regras de Entrada", key="btn_menu_regras_ent", use_container_width=True):
+                st.session_state.pagina = "RegrasEntrada"; st.rerun()
             if tem_perm("configuracoes") and st.button("📂 Sincronização Google Drive", key="btn_menu_drive", use_container_width=True):
                 st.session_state.pagina = "DriveSync"; st.rerun()
             if tem_perm("usuarios") and st.button("👥 Usuários", key="btn_menu_usuarios", use_container_width=True):
